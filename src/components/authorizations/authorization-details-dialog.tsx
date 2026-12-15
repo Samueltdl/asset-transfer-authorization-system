@@ -15,8 +15,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { formatFullDateTime } from "@/lib/date";
 import { ReactNode } from "react";
 import { AuthorizationWithRelations } from "@/types";
 
@@ -27,6 +26,10 @@ export function AuthorizationDetailsDialog({
   authorization: AuthorizationWithRelations;
   children: ReactNode;
 }) {
+  const showReturnedAt =
+    authorization.authorizationStatus === "RETURNED" &&
+    Boolean(authorization.returnedAt);
+
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -84,20 +87,22 @@ export function AuthorizationDetailsDialog({
               <p className="text-muted-foreground font-medium">
                 Data da Solicitação
               </p>
-              <p>
-                {format(
-                  new Date(authorization.createdAt),
-                  "dd 'de' MMMM 'de' yyyy, HH:mm",
-                  { locale: ptBR },
-                )}
-              </p>
+              <p>{formatFullDateTime(authorization.createdAt)}</p>
             </div>
-            <div className="col-span-2">
+            <div className={showReturnedAt ? "" : "col-span-2"}>
               <p className="text-muted-foreground font-medium">
                 Registrado por
               </p>
               <p>{authorization.user.name}</p>
             </div>
+            {showReturnedAt && authorization.returnedAt && (
+              <div>
+                <p className="text-muted-foreground font-medium">
+                  Data da Devolução
+                </p>
+                <p>{formatFullDateTime(authorization.returnedAt)}</p>
+              </div>
+            )}
             <div className="col-span-2">
               <p className="text-muted-foreground font-medium">Motivo</p>
               <p className="bg-white p-2 border rounded-md mt-1 min-h-9 wrap-break-word whitespace-pre-wrap">

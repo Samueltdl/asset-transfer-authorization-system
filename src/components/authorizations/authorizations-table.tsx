@@ -10,8 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { formatTableDateTime } from "@/lib/date";
 import { DropdownMenuAuthorizationActions } from "./dropdown-menu-authorization-actions";
 import { AuthorizationWithRelations } from "@/types";
 import {
@@ -68,9 +67,7 @@ export function AuthorizationsTable({
             {data.map((auth) => (
               <TableRow key={auth.id}>
                 <TableCell className="font-medium">
-                  {format(new Date(auth.createdAt), "dd/MM/yy HH:mm", {
-                    locale: ptBR,
-                  })}
+                  {formatTableDateTime(auth.createdAt)}
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-col text-sm">

@@ -1,5 +1,4 @@
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { formatReceiptDateTime } from "@/lib/date";
 import { notFound } from "next/navigation";
 import { PrintAuthorizationButton } from "@/components/authorizations/print-authorization-button";
 import { getAuthorizationById } from "@/actions/get-authorization-by-id";
@@ -33,9 +32,7 @@ function ReceiptTemplate({
         </p>
         <p>
           <strong>Data da Solicitação:</strong>{" "}
-          {format(new Date(authorization.createdAt), "dd/MM/yyyy 'às' HH:mm", {
-            locale: ptBR,
-          })}
+          {formatReceiptDateTime(authorization.createdAt)}
         </p>
         <p>
           <strong>Registrado por:</strong> {authorization.user.name}

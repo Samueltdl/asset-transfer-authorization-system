@@ -6,8 +6,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { formatFullDateTime } from "@/lib/date";
 import { ReactNode } from "react";
 import { UserWithRelations } from "@/types";
 
@@ -67,13 +66,7 @@ export function UserDetailsDialog({
               <p className="text-muted-foreground font-medium">
                 Data de criação
               </p>
-              <p>
-                {format(
-                  new Date(user.createdAt),
-                  "dd 'de' MMMM 'de' yyyy, HH:mm",
-                  { locale: ptBR },
-                )}
-              </p>
+              <p>{formatFullDateTime(user.createdAt)}</p>
             </div>
           </div>
         </div>
