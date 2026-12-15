@@ -38,6 +38,7 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
 - `src/proxy.ts` — Interceptador de rotas do Next.js 16 (substitui o antigo `middleware.ts`), exportando `NextAuth(authConfig).auth`.
 - `src/lib/prisma.ts` — Singleton do `PrismaClient` instanciado com `PrismaPg`. Sempre importar o client daqui.
 - `src/lib/schemas.ts` — Schemas Zod v4 e tipos inferidos (`z.infer`).
+- `src/lib/date.ts` — Utilitário centralizado de datas e fuso horário (`APP_TIMEZONE = "America/Sao_Paulo"` / `-3 GMT`) para formatação na UI e cálculos de calendário em UTC.
 - `src/lib/utils.ts` e `src/hooks/use-mobile.ts` — Utilitário `cn()` e hook de responsividade da sidebar.
 - `src/generated/prisma/` — Cliente Prisma gerado localmente (ignorado no Git). Importar tipos (`Prisma`, `PrismaClient`) de `@/generated/prisma/client`, nunca de `@prisma/client`.
 - `src/types/index.ts` — Tipagens compartilhadas com relações (`AuthorizationWithRelations`, `UserWithRelations`).
@@ -84,7 +85,7 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
     metadata: { totalCount, totalPages, currentPage, limit }
   }
   ```
-- As actions de leitura (`getAuthorizations`, `getAuthorizationById`, `getUsers`) formatam `createdAt` e `updatedAt` com `formatInTimeZone(..., "America/Sao_Paulo", "dd/MM/yyyy HH:mm:ss")`.
+- **Datas e Fuso Horário (`UTC` no Back-end, `-3 GMT` na UI):** O banco, o Prisma e todas as Server Actions armazenam e retornam instâncias `Date` nativas em **UTC** (nunca pré-formatar datas como strings nas Server Actions). Toda formatação visual deve ocorrer na camada de UI usando os helpers de `src/lib/date.ts` (`formatTableDateTime`, `formatFullDateTime`, `formatReceiptDateTime` em `"America/Sao_Paulo"`), e filtros de calendário local para queries no Prisma devem calcular o instante em UTC (ex: `getStartOfCurrentMonthUTC`).
 
 ### Server Actions, Formulários, Zod v4 e shadcn/ui
 - **Contratos de Retorno das Server Actions:**
