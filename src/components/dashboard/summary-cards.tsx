@@ -1,11 +1,11 @@
 import prisma from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PackageOpen, CalendarDays } from "lucide-react";
+import { getStartOfCurrentMonthUTC } from "@/lib/date";
 
 export async function SummaryCards() {
-  // Descobrir a data do primeiro dia do mês atual
-  const today = new Date();
-  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  // Instante UTC correspondente ao início do mês atual no fuso da aplicação (GMT-3)
+  const startOfMonth = getStartOfCurrentMonthUTC();
 
   // Total de Movimentações no Mês
   const totalMonthMovements = await prisma.authorization.count({
