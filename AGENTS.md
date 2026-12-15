@@ -19,10 +19,10 @@ Aplicação web full-stack para controle, aprovação, impressão de termos e ra
 - **UI & Estilização:** React `19.2.3`, TypeScript `^5`, Tailwind CSS **v4** (`@tailwindcss/postcss`, `tw-animate-css`, configurado em `src/app/globals.css`), `shadcn/ui` (estilo `new-york`, pacote `radix-ui` `^1.4.3`), `lucide-react`.
 - **Notificações & Datas:** `sonner` (`^2.0.7`), `date-fns` (`^4.1.0`, locale `ptBR`) e `date-fns-tz` (`^3.2.0`, timezone `"America/Sao_Paulo"`).
 - **Formulários & Validação:** `react-hook-form` (`^7.71.2`), `@hookform/resolvers` (`^5.2.2`) e **Zod v4** (`^4.3.6`).
-- **Banco de Dados & ORM:** PostgreSQL 15 + **Prisma v7** (`prisma` e `@prisma/client` `^7.4.1`) com Driver Adapter `@prisma/adapter-pg` (`^7.4.2`) e `pg` (`^8.20.0`), configurado via `prisma.config.ts`.
+- **Banco de Dados & ORM:** PostgreSQL 15 + **Prisma v7** (`prisma`, `@prisma/client` e `@prisma/adapter-pg` alinhados em `^7.10.1`), `pg` (`^8.20.0`) e `dotenv` (`^18.0.10`), configurado via `prisma.config.ts`.
 - **Autenticação & Segurança:** Auth.js v5 (`next-auth` `^5.0.0-beta.30`) + `bcryptjs` (`^3.0.3`).
 - **Infraestrutura:** Docker (`node:20-alpine` multi-stage standalone) e Docker Compose (container `patrimonio_web` conectando ao PostgreSQL no host via `host.docker.internal`).
-- **Scripts (`package.json`):** `npm run dev`, `npm run build`, `npm run start` e `npm run lint` (ESLint v9). Seed configurado em `prisma.config.ts` (`npx prisma db seed` -> `npx tsx ./prisma/seed.ts`).
+- **Scripts (`package.json`):** `npm run dev`, `npm run build` (`prisma generate && next build`), `npm run start` e `npm run lint` (ESLint v9). Seed configurado em `prisma.config.ts` (`npx prisma db seed` -> `npx tsx ./prisma/seed.ts`).
 
 ---
 
@@ -68,6 +68,7 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
 ## 5. Convenções Técnicas e Armadilhas Conhecidas
 
 ### Next.js 16 (App Router) e Autenticação
+
 - **`proxy.ts` em vez de `middleware.ts`:** No Next.js 16 a proteção de rotas fica em `src/proxy.ts`. Nunca criar um `src/middleware.ts` paralelo.
 - **`searchParams` e `params` são assíncronos:** Em `page.tsx`, tipar como `Promise<...>` e sempre usar `await searchParams` / `await params`.
 - **Paginação via URL:** Usar `usePathname` e `useSearchParams` para atualizar `?page=N` preservando demais filtros.
@@ -75,7 +76,8 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
 - **React Compiler ativo:** Evitar `useMemo` e `useCallback` manuais desnecessários.
 
 ### Prisma v7 e Docker
-- A configuração de datasource fica em `prisma.config.ts` (não adicionar `url` no `schema.prisma`, e manter `generator client` com `provider = "prisma-client"` e `output = "../src/generated/prisma"`).
+
+- A configuração de datasource fica em `prisma.config.ts` usando `url: process.env["DATABASE_URL"]` (para não quebrar o `prisma generate` durante o `docker build` sem `.env`). Não adicionar `url` no `schema.prisma`, manter `generator client` com `provider = "prisma-client"` e `output = "../src/generated/prisma"`, e manter `prisma`, `@prisma/client` e `@prisma/adapter-pg` sempre na mesma versão.
 - Comandos do Prisma CLI (`npx prisma db push`, `npx prisma migrate deploy`, `npx prisma generate`, `npx prisma db seed`) devem ser executados **na máquina local (host)**, e **não** dentro do container `patrimonio_web` (imagem `standalone` enxuta).
 - Preservar no `Dockerfile` os ajustes de rede corporativa (`NODE_TLS_REJECT_UNAUTHORIZED=0` no `prisma generate`, repositórios `apk` e `NEXT_TELEMETRY_DISABLED=1`), a menos que solicitado o contrário.
 - Em consultas paginadas, usar `prisma.$transaction` para executar `findMany` e `count` em paralelo, retornando:
@@ -88,6 +90,7 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
 - **Datas e Fuso Horário (`UTC` no Back-end, `-3 GMT` na UI):** O banco, o Prisma e todas as Server Actions armazenam e retornam instâncias `Date` nativas em **UTC** (nunca pré-formatar datas como strings nas Server Actions). Toda formatação visual deve ocorrer na camada de UI usando os helpers de `src/lib/date.ts` (`formatTableDateTime`, `formatFullDateTime`, `formatReceiptDateTime` em `"America/Sao_Paulo"`), e filtros de calendário local para queries no Prisma devem calcular o instante em UTC (ex: `getStartOfCurrentMonthUTC`).
 
 ### Server Actions, Formulários, Zod v4 e shadcn/ui
+
 - **Contratos de Retorno das Server Actions:**
   - Mutações padrão: retornar `{ success: true }` ou `{ error: string }` e revalidar as rotas afetadas com `revalidatePath` (ex: `/dashboard` e `/dashboard/authorizations`).
   - Autenticação (`authenticate`): compatível com `useActionState`, retornando `{ message: string, timestamp: number } | undefined`.
@@ -103,11 +106,13 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
 ## 6. Limites de Segurança e Checklist de Validação
 
 ### Proibições (Nunca executar sem autorização explícita)
+
 - **NUNCA** ler, modificar, expor ou commitar arquivos `.env` ou credenciais.
 - **NUNCA** executar comandos destrutivos de banco ou Docker (`prisma migrate reset`, `prisma db push --force-reset`, `docker compose down -v`, `DROP TABLE`, etc.).
 - **NUNCA** alterar arquivos fora do escopo da tarefa solicitada.
 
 ### Validação Obrigatória após Alterações
+
 1. Executar `npx tsc --noEmit` para garantir zero erros de TypeScript.
 2. Se houver alteração em `prisma/schema.prisma`, avisar o usuário antes de sincronizar/gerar migrações e rodar `npx prisma generate`.
 3. Verificar se todas as strings visíveis ao usuário final estão em Português (`pt-BR`).
