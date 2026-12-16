@@ -15,14 +15,14 @@ Aplicação web full-stack para controle, aprovação, impressão de termos e ra
 
 ## 2. Stack Tecnológica, Versões e Scripts
 
-- **Framework:** Next.js `16.1.6` (App Router, `output: "standalone"` e `reactCompiler: true` em `next.config.ts`).
-- **UI & Estilização:** React `19.2.3`, TypeScript `^5`, Tailwind CSS **v4** (`@tailwindcss/postcss`, `tw-animate-css`, configurado em `src/app/globals.css`), `shadcn/ui` (estilo `new-york`, pacote `radix-ui` `^1.4.3`), `lucide-react`.
-- **Notificações & Datas:** `sonner` (`^2.0.7`), `date-fns` (`^4.1.0`, locale `ptBR`) e `date-fns-tz` (`^3.2.0`, timezone `"America/Sao_Paulo"`).
-- **Formulários & Validação:** `react-hook-form` (`^7.71.2`), `@hookform/resolvers` (`^5.2.2`) e **Zod v4** (`^4.3.6`).
-- **Banco de Dados & ORM:** PostgreSQL 15 + **Prisma v7** (`prisma`, `@prisma/client` e `@prisma/adapter-pg` alinhados em `^7.10.1`), `pg` (`^8.20.0`) e `dotenv` (`^18.0.10`), configurado via `prisma.config.ts`.
-- **Autenticação & Segurança:** Auth.js v5 (`next-auth` `^5.0.0-beta.30`) + `bcryptjs` (`^3.0.3`).
+- **Framework:** Next.js `^16.5.2` (App Router, `output: "standalone"` e `reactCompiler: true` em `next.config.ts`).
+- **UI & Estilização:** React `^19.3.1`, TypeScript `^6.0.3`, Tailwind CSS **v4** (`^4.3.5`, `@tailwindcss/postcss`, `tw-animate-css` `^1.5.0`, configurado em `src/app/globals.css`), `shadcn/ui` (estilo `new-york`, pacote `radix-ui` `^1.9.0`), `lucide-react` (`^1.93.0`).
+- **Notificações & Datas:** `sonner` (`^2.0.8`), `date-fns` (`^4.4.0`, locale `ptBR`) e `date-fns-tz` (`^3.2.0`, timezone `"America/Sao_Paulo"`).
+- **Formulários & Validação:** `react-hook-form` (`^7.93.0`), `@hookform/resolvers` (`^7.0.21`) e **Zod v4** (`^4.6.7`).
+- **Banco de Dados & ORM:** PostgreSQL 15 + **Prisma v7** (`prisma`, `@prisma/client` e `@prisma/adapter-pg` alinhados em `^7.10.1`), `pg` (`^8.23.1`) e `dotenv` (`^18.0.10`), configurado via `prisma.config.ts`.
+- **Autenticação & Segurança:** Auth.js v5 (`next-auth` `^5.0.0-beta.32`) + `bcryptjs` (`^3.0.3`).
 - **Infraestrutura:** Docker (`node:20-alpine` multi-stage standalone) e Docker Compose (container `patrimonio_web` conectando ao PostgreSQL no host via `host.docker.internal`).
-- **Scripts (`package.json`):** `npm run dev`, `npm run build` (`prisma generate && next build`), `npm run start` e `npm run lint` (ESLint v9). Seed configurado em `prisma.config.ts` (`npx prisma db seed` -> `npx tsx ./prisma/seed.ts`).
+- **Scripts (`package.json`):** `npm run dev`, `npm run build` (`prisma generate && next build`), `npm run start` e `npm run lint` (ESLint v10). Seed configurado em `prisma.config.ts` (`npx prisma db seed` -> `npx tsx ./prisma/seed.ts`).
 
 ---
 
@@ -116,3 +116,21 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
 1. Executar `npx tsc --noEmit` para garantir zero erros de TypeScript.
 2. Se houver alteração em `prisma/schema.prisma`, avisar o usuário antes de sincronizar/gerar migrações e rodar `npx prisma generate`.
 3. Verificar se todas as strings visíveis ao usuário final estão em Português (`pt-BR`).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
