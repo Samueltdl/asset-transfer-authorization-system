@@ -8,8 +8,11 @@ export type AuthorizationWithRelations = Prisma.AuthorizationGetPayload<{
   };
 }>;
 
-// Tipo para representar um usuário com suas autorizações
+// Tipo para representar um usuário com suas autorizações (sem expor hash de senha)
 export type UserWithRelations = Prisma.UserGetPayload<{
+  omit: {
+    password: true;
+  };
   include: {
     authorizations: {
       select: {
