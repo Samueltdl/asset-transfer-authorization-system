@@ -1,3 +1,5 @@
+"use client";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,10 +12,18 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { LogOut } from "lucide-react";
-import { ReactNode } from "react";
+import { ReactNode, useTransition } from "react";
 import { logout } from "@/actions/authenticate";
 
 export function LogoutDialog({ children }: { children: ReactNode }) {
+  const [isPending, startTransition] = useTransition();
+
+  const handleLogout = () => {
+    startTransition(async () => {
+      await logout();
+    });
+  };
+
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
@@ -25,12 +35,20 @@ export function LogoutDialog({ children }: { children: ReactNode }) {
           <AlertDialogTitle>Deseja realmente sair?</AlertDialogTitle>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="cursor-pointer" variant="outline">
+          <AlertDialogCancel
+            className="cursor-pointer"
+            variant="outline"
+            disabled={isPending}
+          >
             Cancelar
           </AlertDialogCancel>
-          <AlertDialogAction onClick={logout} className="cursor-pointer">
+          <AlertDialogAction
+            onClick={handleLogout}
+            disabled={isPending}
+            className="cursor-pointer"
+          >
             <LogOut />
-            Sair
+            {isPending ? "Saindo..." : "Sair"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -45,7 +45,13 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>E-mail</FormLabel>
               <FormControl>
-                <Input placeholder="seu@email.com" {...field} />
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  placeholder="seu@email.com"
+                  disabled={isPending}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -58,7 +64,12 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Senha</FormLabel>
               <FormControl>
-                <Input type="password" {...field} />
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  disabled={isPending}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -68,9 +79,9 @@ export function LoginForm() {
         <Button
           type="submit"
           className="w-full cursor-pointer bg-blue-500 hover:bg-blue-600 text-white"
-          aria-disabled={isPending}
+          disabled={isPending}
         >
-          Entrar
+          {isPending ? "Entrando..." : "Entrar"}
         </Button>
       </form>
     </Form>
