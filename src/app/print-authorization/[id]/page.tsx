@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PrintAuthorizationButton } from "@/components/authorizations/print-authorization-button";
 import { getAuthorizationById } from "@/actions/get-authorization-by-id";
 import { AuthorizationWithRelations } from "@/types";
+import { verifySession } from "@/lib/dal";
 
 // Limite de itens para que sejam impressas 2 vias na mesma página. Acima disso, só a 1ª via é impressa para evitar que o documento fique muito longo.
 const MAX_ITEMS_FOR_DUAL_PRINT = 8;
@@ -110,6 +111,8 @@ export default async function PrintAuthorizationPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifySession();
+
   // 1. Resolvendo a Promise para obter o ID como string
   const resolvedParams = await params;
   const stringId = resolvedParams.id;

@@ -1,12 +1,7 @@
-import { auth } from "@/auth";
+import { verifySession } from "@/lib/dal";
 import { redirect } from "next/navigation";
 
 export default async function RootPage() {
-  const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  await verifySession();
   redirect("/dashboard");
 }

@@ -1,11 +1,11 @@
 import { getUsers } from "@/actions/get-users";
 import { UsersTable } from "@/components/users/users-table";
-import { auth } from "@/auth";
+import { verifySession } from "@/lib/dal";
 import { CreateUserForm } from "@/components/users/create-user-form";
 
 export default async function UsersManagementPage() {
-  const session = await auth();
-  const isAdmin = session?.user?.role === "ADMIN";
+  const currentUser = await verifySession();
+  const isAdmin = currentUser.role === "ADMIN";
   const users = await getUsers();
 
   return (
@@ -21,10 +21,7 @@ export default async function UsersManagementPage() {
             <p className="text-muted-foreground">Nenhum usuário encontrado.</p>
           </div>
         ) : (
-          <UsersTable
-            data={users}
-            currentUserRole={String(session?.user?.role)}
-          />
+          <UsersTable data={users} currentUserRole={currentUser.role} />
         )}
       </div>
     </div>

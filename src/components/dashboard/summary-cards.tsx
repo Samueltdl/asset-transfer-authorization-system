@@ -2,8 +2,11 @@ import prisma from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PackageOpen, CalendarDays } from "lucide-react";
 import { getStartOfCurrentMonthUTC } from "@/lib/date";
+import { verifySession } from "@/lib/dal";
 
 export async function SummaryCards() {
+  await verifySession();
+
   // Instante UTC correspondente ao início do mês atual no fuso da aplicação (GMT-3)
   const startOfMonth = getStartOfCurrentMonthUTC();
 

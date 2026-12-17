@@ -1,6 +1,6 @@
 import { getAuthorizations } from "@/actions/get-authorizations";
 import { AuthorizationsTable } from "@/components/authorizations/authorizations-table";
-import { auth } from "@/auth";
+import { verifySession } from "@/lib/dal";
 import { CreateAuthorizationForm } from "@/components/authorizations/create-authorization-form";
 
 export default async function AuthorizationsPage({
@@ -8,7 +8,7 @@ export default async function AuthorizationsPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const session = await auth();
+  const currentUser = await verifySession();
   const resolvedSearchParams = await searchParams;
   const currentPage = resolvedSearchParams?.page
     ? Number(resolvedSearchParams.page)
@@ -35,8 +35,8 @@ export default async function AuthorizationsPage({
           <AuthorizationsTable
             data={response.data}
             metadata={response.metadata}
-            currentUserId={Number(session?.user?.id)}
-            currentUserRole={session?.user?.role as string}
+            currentUserId={currentUser.id}
+            currentUserRole={currentUser.role}
           />
         )}
       </div>
