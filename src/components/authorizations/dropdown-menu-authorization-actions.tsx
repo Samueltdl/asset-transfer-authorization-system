@@ -1,5 +1,5 @@
 "use client";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,8 @@ import { UpdateAuthorizationForm } from "./update-authorization-form";
 import { DeleteAuthorizationAlertDialog } from "./delete-authorization-alert-dialog";
 import { SetReturnAuthorizationAlertDialog } from "./set-return-authorization-alert-dialog";
 
+type AuthorizationDialogType = "details" | "return" | "edit" | "delete" | null;
+
 export function DropdownMenuAuthorizationActions({
   authorization,
   currentUserId,
@@ -34,9 +36,21 @@ export function DropdownMenuAuthorizationActions({
   currentUserId: number;
   currentUserRole: string;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeDialog, setActiveDialog] =
+    useState<AuthorizationDialogType>(null);
   const [isPrinting, startPrintTransition] = useTransition();
 
+  const canModify =
+    currentUserRole === "ADMIN" || authorization.userId === currentUserId;
+
+  const openDialog = (dialog: Exclude<AuthorizationDialogType, null>) => {
+    setMenuOpen(false);
+    setActiveDialog(dialog);
+  };
+
   const handlePrint = () => {
+    setMenuOpen(false);
     startPrintTransition(async () => {
       if (authorization.authorizationStatus === "PENDING") {
         const result = await setApproved(authorization.id);
@@ -55,78 +69,98 @@ export function DropdownMenuAuthorizationActions({
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="cursor-pointer">
-          <CircleChevronDown className="w-4 h-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuGroup>
-          <AuthorizationDetailsDialog authorization={authorization}>
+    <>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="cursor-pointer">
+            <CircleChevronDown className="w-4 h-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuGroup>
             <DropdownMenuItem
               className="cursor-pointer"
-              onSelect={(e) => e.preventDefault()}
+              onSelect={() => openDialog("details")}
             >
               <Eye />
               Ver Detalhes
             </DropdownMenuItem>
-          </AuthorizationDetailsDialog>
-          {authorization.authorizationStatus !== "REJECTED" && (
-            <DropdownMenuItem
-              className="cursor-pointer"
-              onClick={handlePrint}
-              disabled={isPrinting}
-              //onSelect={(e) => e.preventDefault()}
-            >
-              <PrinterIcon />
-              Imprimir Termo
-            </DropdownMenuItem>
-          )}
-          {authorization.authorizationStatus === "APPROVED" && (
-            <SetReturnAuthorizationAlertDialog authorization={authorization}>
+            {authorization.authorizationStatus !== "REJECTED" && (
               <DropdownMenuItem
                 className="cursor-pointer"
-                onSelect={(e) => e.preventDefault()}
+                onSelect={handlePrint}
+                disabled={isPrinting}
+              >
+                <PrinterIcon />
+                Imprimir Termo
+              </DropdownMenuItem>
+            )}
+            {authorization.authorizationStatus === "APPROVED" && (
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onSelect={() => openDialog("return")}
               >
                 <Undo2Icon />
                 Registrar Devolução
               </DropdownMenuItem>
-            </SetReturnAuthorizationAlertDialog>
-          )}
-
-          {(currentUserRole === "ADMIN" ||
-            authorization.userId === currentUserId) && (
-            <UpdateAuthorizationForm authorization={authorization}>
+            )}
+            {canModify && (
               <DropdownMenuItem
                 className="cursor-pointer"
-                onSelect={(e) => e.preventDefault()}
+                onSelect={() => openDialog("edit")}
               >
                 <PencilIcon />
                 Editar
               </DropdownMenuItem>
-            </UpdateAuthorizationForm>
-          )}
-        </DropdownMenuGroup>
-        {(currentUserRole === "ADMIN" ||
-          authorization.userId === currentUserId) && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DeleteAuthorizationAlertDialog authorization={authorization}>
+            )}
+          </DropdownMenuGroup>
+          {canModify && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
                 <DropdownMenuItem
                   variant="destructive"
                   className="cursor-pointer"
-                  onSelect={(e) => e.preventDefault()}
+                  onSelect={() => openDialog("delete")}
                 >
                   <TrashIcon />
                   Deletar
                 </DropdownMenuItem>
-              </DeleteAuthorizationAlertDialog>
-            </DropdownMenuGroup>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+              </DropdownMenuGroup>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AuthorizationDetailsDialog
+        authorization={authorization}
+        open={activeDialog === "details"}
+        onOpenChange={(open) => !open && setActiveDialog(null)}
+      />
+
+      {authorization.authorizationStatus === "APPROVED" && (
+        <SetReturnAuthorizationAlertDialog
+          authorization={authorization}
+          open={activeDialog === "return"}
+          onOpenChange={(open) => !open && setActiveDialog(null)}
+        />
+      )}
+
+      {canModify && (
+        <UpdateAuthorizationForm
+          authorization={authorization}
+          open={activeDialog === "edit"}
+          onOpenChange={(open) => !open && setActiveDialog(null)}
+        />
+      )}
+
+      {canModify && (
+        <DeleteAuthorizationAlertDialog
+          authorization={authorization}
+          open={activeDialog === "delete"}
+          onOpenChange={(open) => !open && setActiveDialog(null)}
+        />
+      )}
+    </>
   );
 }

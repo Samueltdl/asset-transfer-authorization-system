@@ -3,7 +3,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Table,
@@ -16,23 +15,23 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { formatFullDateTime } from "@/lib/date";
-import { ReactNode } from "react";
 import { AuthorizationWithRelations } from "@/types";
 
 export function AuthorizationDetailsDialog({
   authorization,
-  children,
+  open,
+  onOpenChange,
 }: {
   authorization: AuthorizationWithRelations;
-  children: ReactNode;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const showReturnedAt =
     authorization.authorizationStatus === "RETURNED" &&
     Boolean(authorization.returnedAt);
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between pr-5 pt-3">

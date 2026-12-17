@@ -3,23 +3,22 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { formatFullDateTime } from "@/lib/date";
-import { ReactNode } from "react";
 import { UserWithRelations } from "@/types";
 
 export function UserDetailsDialog({
   user,
-  children,
+  open,
+  onOpenChange,
 }: {
   user: UserWithRelations;
-  children: ReactNode;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between pr-5 pt-3">

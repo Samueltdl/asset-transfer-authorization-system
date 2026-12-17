@@ -8,20 +8,21 @@ import {
   AlertDialogHeader,
   AlertDialogMedia,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Undo2Icon } from "lucide-react";
-import { ReactNode, useTransition } from "react";
+import { useTransition } from "react";
 import { AuthorizationWithRelations } from "@/types";
 import { toast } from "sonner";
 import { setReturn } from "@/actions/set-authorization-status";
 
 export function SetReturnAuthorizationAlertDialog({
-  children,
   authorization,
+  open,
+  onOpenChange,
 }: {
-  children: ReactNode;
   authorization: AuthorizationWithRelations;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const [isReturning, startReturnTransition] = useTransition();
 
@@ -37,8 +38,7 @@ export function SetReturnAuthorizationAlertDialog({
   };
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogMedia>

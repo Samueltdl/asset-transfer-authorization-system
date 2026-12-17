@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useState, useTransition } from "react";
+import { useTransition } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/form";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -27,14 +26,15 @@ import { toast } from "sonner";
 import { AuthorizationWithRelations } from "@/types";
 
 export function UpdateAuthorizationForm({
-  children,
   authorization,
+  open,
+  onOpenChange,
 }: {
-  children: ReactNode;
   authorization: AuthorizationWithRelations;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const [isPending, startTransition] = useTransition();
-  const [isOpen, setIsOpen] = useState(false);
 
   const form = useForm<AuthorizationFormValues>({
     resolver: zodResolver(authorizationSchema),
@@ -60,14 +60,13 @@ export function UpdateAuthorizationForm({
         toast.error(result.error);
       } else {
         toast.success("Autorização editada com sucesso!");
-        setIsOpen(false);
+        onOpenChange(false);
       }
     });
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
 
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>

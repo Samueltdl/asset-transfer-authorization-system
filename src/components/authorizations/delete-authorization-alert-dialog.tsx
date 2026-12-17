@@ -8,20 +8,21 @@ import {
   AlertDialogHeader,
   AlertDialogMedia,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Trash2Icon } from "lucide-react";
 import { deleteAuthorization } from "@/actions/delete-authorization";
-import { ReactNode, useTransition } from "react";
+import { useTransition } from "react";
 import { AuthorizationWithRelations } from "@/types";
 import { toast } from "sonner";
 
 export function DeleteAuthorizationAlertDialog({
-  children,
   authorization,
+  open,
+  onOpenChange,
 }: {
-  children: ReactNode;
   authorization: AuthorizationWithRelations;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const [isDeleting, startDeleteTransition] = useTransition();
 
@@ -37,8 +38,7 @@ export function DeleteAuthorizationAlertDialog({
   };
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
