@@ -1,13 +1,20 @@
-"use server";
+import "server-only";
+
 import prisma from "@/lib/prisma";
+import { verifySession } from "@/lib/dal";
 
 // -------------------------- TODO -------------------------- //
 // Adicionar paginação com número de itens por página e número da página
 // Adicionar variável para que o usuário escolha a ordenação (asc ou desc)
 // Adicionar filtro por nome ou email
 export const getUsers = async () => {
+  await verifySession();
+
   try {
     const users = await prisma.user.findMany({
+      omit: {
+        password: true,
+      },
       include: {
         authorizations: {
           where: {

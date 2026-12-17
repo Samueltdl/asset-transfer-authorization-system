@@ -1,6 +1,7 @@
-"use server";
+import "server-only";
 
 import prisma from "@/lib/prisma";
+import { verifySession } from "@/lib/dal";
 
 // ----------------------------- TODO ----------------------------------//
 // Adicionar variável para que o usuário escolha a ordenação (asc ou desc)
@@ -9,6 +10,8 @@ export const getAuthorizations = async (
   limit: number = 20,
   sortOrder: "asc" | "desc" = "desc",
 ) => {
+  await verifySession();
+
   try {
     const skip = (page - 1) * limit;
 

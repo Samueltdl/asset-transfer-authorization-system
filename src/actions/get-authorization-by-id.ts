@@ -1,11 +1,14 @@
-"use server";
+import "server-only";
 
 import prisma from "@/lib/prisma";
+import { verifySession } from "@/lib/dal";
 
 export const getAuthorizationById = async (id: number) => {
+  await verifySession();
+
   try {
-    const authorization = await prisma.authorization.findUnique({
-      where: { id },
+    const authorization = await prisma.authorization.findFirst({
+      where: { id, isDeleted: false },
       include: {
         items: true,
         user: {
