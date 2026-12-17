@@ -44,7 +44,7 @@ export type AuthorizationFormValues = z.infer<typeof authorizationSchema>;
 
 // Validação do formulário de login
 export const loginSchema = z.object({
-  email: z.string().email("Email inválido"),
+  email: z.string().trim().toLowerCase().email("Email inválido"),
   password: z.string().min(5, "A senha deve conter no mínimo 5 caracteres"),
 });
 
@@ -52,8 +52,8 @@ export type LoginFormValues = z.infer<typeof loginSchema>;
 
 // Validação do formulário de criação de usuário
 export const createUserSchema = z.object({
-  name: z.string().min(2, "Nome obrigatório").max(50, "Nome muito longo"),
-  email: z.string().email("Email inválido"),
+  name: z.string().trim().min(2, "Nome obrigatório").max(50, "Nome muito longo"),
+  email: z.string().trim().toLowerCase().email("Email inválido"),
   password: z.string().min(5, "A senha deve conter no mínimo 5 caracteres"),
   role: z.enum(["USER", "ADMIN"], "Papel inválido"),
 });
