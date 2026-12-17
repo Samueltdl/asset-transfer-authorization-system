@@ -1,20 +1,16 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireAdmin } from "@/lib/dal";
 import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { updateUserSchema, UpdateUserFormValues } from "@/lib/schemas";
 import { Prisma } from "@/generated/prisma/client";
 
 export async function updateUser(id: number, values: UpdateUserFormValues) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Não autorizado. Faça login novamente." };
-  }
-
-  if (session?.user?.role !== "ADMIN") {
-    return { error: "Não autorizado." };
+  const authResult = await requireAdmin("Não autorizado.");
+  if (authResult.error) {
+    return { error: authResult.error };
   }
 
   const validatedData = updateUserSchema.safeParse(values);

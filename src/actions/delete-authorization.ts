@@ -1,19 +1,18 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireAuth } from "@/lib/dal";
 import { revalidatePath } from "next/cache";
 
 export async function deleteAuthorization(id: number) {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return { error: "Não autorizado." };
+  const authResult = await requireAuth();
+  if (!authResult.user) {
+    return { error: authResult.error };
   }
 
   try {
-    const authorization = await prisma.authorization.findUnique({
-      where: { id },
+    const authorization = await prisma.authorization.findFirst({
+      where: { id, isDeleted: false },
       select: { userId: true },
     });
 
@@ -23,8 +22,8 @@ export async function deleteAuthorization(id: number) {
 
     // Verificar se o usuário logado é o proprietário da autorização ou um admin
     if (
-      authorization.userId !== Number(session.user.id) &&
-      session.user.role !== "ADMIN"
+      authorization.userId !== authResult.user.id &&
+      authResult.user.role !== "ADMIN"
     ) {
       return { error: "Não autorizado." };
     }
@@ -39,6 +38,7 @@ export async function deleteAuthorization(id: number) {
 
     // Atualiza a tabela para a linha sumir da tela
     revalidatePath("/dashboard");
+    revalidatePath("/dashboard/authorizations");
     return { success: true };
   } catch (error) {
     console.error("Erro ao deletar autorização:", error);

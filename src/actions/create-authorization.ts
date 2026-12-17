@@ -1,14 +1,14 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireAuth } from "@/lib/dal";
 import { revalidatePath } from "next/cache";
 import { authorizationSchema, AuthorizationFormValues } from "@/lib/schemas";
 
 export async function createAuthorization(data: AuthorizationFormValues) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Não autorizado. Faça login novamente." };
+  const authResult = await requireAuth();
+  if (!authResult.user) {
+    return { error: authResult.error };
   }
 
   const validatedData = authorizationSchema.safeParse(data);
@@ -23,7 +23,7 @@ export async function createAuthorization(data: AuthorizationFormValues) {
         responsible: validatedValues.responsible,
         motive: validatedValues.motive,
         observations: validatedValues.observations,
-        userId: Number(session.user.id), // Convertendo para number
+        userId: authResult.user.id,
         items: {
           create: validatedValues.items,
         },
@@ -31,6 +31,7 @@ export async function createAuthorization(data: AuthorizationFormValues) {
     });
 
     revalidatePath("/dashboard");
+    revalidatePath("/dashboard/authorizations");
     return { success: true };
   } catch (error) {
     console.error("Erro ao cadastrar:", error);

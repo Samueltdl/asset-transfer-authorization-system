@@ -1,7 +1,7 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireAuth } from "@/lib/dal";
 import { revalidatePath } from "next/cache";
 import { authorizationSchema, AuthorizationFormValues } from "@/lib/schemas";
 
@@ -9,9 +9,9 @@ export async function updateAuthorization(
   id: number,
   values: AuthorizationFormValues,
 ) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Não autorizado. Faça login novamente." };
+  const authResult = await requireAuth();
+  if (!authResult.user) {
+    return { error: authResult.error };
   }
 
   const validatedData = authorizationSchema.safeParse(values);
@@ -21,15 +21,15 @@ export async function updateAuthorization(
 
   try {
     // 2. Busca para validar permissões
-    const existingAuth = await prisma.authorization.findUnique({
-      where: { id },
+    const existingAuth = await prisma.authorization.findFirst({
+      where: { id, isDeleted: false },
       select: { userId: true },
     });
 
     if (!existingAuth) return { error: "Autorização não encontrada." };
 
-    const isOwner = existingAuth.userId === Number(session.user.id);
-    const isAdmin = session.user.role === "ADMIN";
+    const isOwner = existingAuth.userId === authResult.user.id;
+    const isAdmin = authResult.user.role === "ADMIN";
 
     if (!isOwner && !isAdmin) {
       return {
@@ -47,7 +47,7 @@ export async function updateAuthorization(
         responsible: validatedValues.responsible,
         motive: validatedValues.motive,
         observations: validatedValues.observations,
-        authorizationStatus: "PENDING", // O status volta a ser pendente, já que a autorização for editada
+        authorizationStatus: "PENDING", // O status volta a ser pendente, já que a autorização foi editada
         items: {
           deleteMany: {}, // Apaga os itens antigos desta autorização
           create: validatedValues.items.map((item) => ({
@@ -59,6 +59,7 @@ export async function updateAuthorization(
       },
     });
 
+    revalidatePath("/dashboard");
     revalidatePath("/dashboard/authorizations");
     return { success: true };
   } catch (error) {

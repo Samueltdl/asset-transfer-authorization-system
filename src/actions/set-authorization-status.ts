@@ -1,19 +1,18 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireAuth } from "@/lib/dal";
 import { revalidatePath } from "next/cache";
 
 async function validUser(id: number) {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return { error: "Não autorizado. Faça login novamente." };
+  const authResult = await requireAuth();
+  if (authResult.error) {
+    return { error: authResult.error };
   }
 
   try {
-    const authorization = await prisma.authorization.findUnique({
-      where: { id },
+    const authorization = await prisma.authorization.findFirst({
+      where: { id, isDeleted: false },
       select: { userId: true, authorizationStatus: true },
     });
 
@@ -21,7 +20,7 @@ async function validUser(id: number) {
       return { error: "Autorização não encontrada." };
     }
 
-    return { success: true, authorization: authorization };
+    return { success: true, authorization };
   } catch (error) {
     console.error("Erro ao validar usuário:", error);
     return { error: "Falha ao validar usuário." };
@@ -50,6 +49,7 @@ export async function setReturn(id: number) {
       },
     });
 
+    revalidatePath("/dashboard");
     revalidatePath("/dashboard/authorizations");
     return { success: true };
   } catch (error) {
@@ -73,7 +73,7 @@ export async function setApproved(id: number) {
 
   try {
     // Registra a aprovação apenas se o status atual for "PENDING", para evitar requisições desnecessárias ou mudanças de status indevidas
-    if (validation.authorization?.authorizationStatus == "PENDING") {
+    if (validation.authorization?.authorizationStatus === "PENDING") {
       // Registra a aprovação atualizando o status
       await prisma.authorization.update({
         where: { id },
@@ -83,6 +83,7 @@ export async function setApproved(id: number) {
       });
     }
 
+    revalidatePath("/dashboard");
     revalidatePath("/dashboard/authorizations");
     return { authorization: validation.authorization };
   } catch (error) {

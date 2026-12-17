@@ -1,26 +1,18 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireAdmin } from "@/lib/dal";
 import { hash } from "bcryptjs";
 import { createUserSchema, CreateUserFormValues } from "@/lib/schemas";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 
 export async function createUser(data: CreateUserFormValues) {
-  const session = await auth();
-
-  // Verificar se o usuário está logado
-  if (!session?.user?.id) {
-    return { error: "Não autorizado. Faça login novamente." };
-  }
-
-  // Verificar se o usuário logado é admin
-  if (session?.user?.role !== "ADMIN") {
-    return {
-      error:
-        "Não autorizado. Apenas administradores podem cadastrar novos usuários.",
-    };
+  const authResult = await requireAdmin(
+    "Não autorizado. Apenas administradores podem cadastrar novos usuários.",
+  );
+  if (authResult.error) {
+    return { error: authResult.error };
   }
 
   // Validar os dados do formulário
