@@ -1,24 +1,25 @@
-import NextAuth, { type DefaultSession } from "next-auth";
-import { JWT } from "next-auth/jwt";
+import type { Role } from "@/generated/prisma/client";
+import type { DefaultSession } from "next-auth";
+import "next-auth/jwt";
 
 declare module "next-auth" {
   interface Session {
     user: {
       id: string;
-      role: string;
+      role: Role;
       name: string;
     } & DefaultSession["user"];
   }
 
   interface User {
-    role: string;
+    role: Role;
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
     id: string;
-    role: string;
+    role: Role;
     name: string;
   }
 }

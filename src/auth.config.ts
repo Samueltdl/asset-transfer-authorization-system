@@ -6,17 +6,24 @@ export const authConfig = {
   },
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
-      const isLoggedIn = !!auth?.user;
-      const isOnDashboard = nextUrl.pathname.startsWith("/dashboard");
-      const isOnPrint = nextUrl.pathname.startsWith("/print-authorization");
-      if (isOnDashboard || isOnPrint) {
-        if (isLoggedIn) return true;
-        return false; // Redirect unauthenticated users to login page
-      } else if (isLoggedIn) {
+      const isLoggedIn = Boolean(auth?.user);
+      const { pathname } = nextUrl;
+
+      const isProtectedRoute =
+        pathname.startsWith("/dashboard") ||
+        pathname.startsWith("/print-authorization");
+      const isAuthEntryRoute = pathname === "/login" || pathname === "/";
+
+      if (isProtectedRoute) {
+        return isLoggedIn; // Redirect unauthenticated users to login page
+      }
+
+      if (isAuthEntryRoute && isLoggedIn) {
         return Response.redirect(new URL("/dashboard", nextUrl));
       }
+
       return true;
     },
   },
-  providers: [], // Add providers with an empty array for now
+  providers: [],
 } satisfies NextAuthConfig;
