@@ -34,6 +34,30 @@ export function formatFullDateTime(date: DateInput): string {
 }
 
 /**
+ * Formato por extenso apenas da data para modais de detalhes (ex: "15 de dezembro de 2026").
+ */
+export function formatFullDate(date: DateInput): string {
+  return formatInAppTimezone(date, "dd 'de' MMMM 'de' yyyy");
+}
+
+/**
+ * Formata uma data no padrão "yyyy-MM-dd" no fuso horário da aplicação (GMT-3),
+ * para uso em campos `<input type="date" />` e comparações de dia civil.
+ */
+export function formatDateInputValue(date: DateInput = new Date()): string {
+  return formatInAppTimezone(date, "yyyy-MM-dd");
+}
+
+/**
+ * Converte uma data civil ("yyyy-MM-dd") no fuso horário da aplicação para um
+ * objeto Date em UTC (12:00:00 no horário de Brasília), evitando deslocamento
+ * de dia em conversões de fuso horário.
+ */
+export function parseAppDateToUTC(dateString: string): Date {
+  return fromZonedTime(`${dateString}T12:00:00`, APP_TIMEZONE);
+}
+
+/**
  * Formato para impressão do termo de responsabilidade (ex: "15/12/2026 às 14:30").
  */
 export function formatReceiptDateTime(date: DateInput): string {

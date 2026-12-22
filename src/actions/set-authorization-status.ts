@@ -2,18 +2,24 @@
 
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/dal";
+import { formatDateInputValue, parseAppDateToUTC } from "@/lib/date";
+import { returnAuthorizationSchema } from "@/lib/schemas";
 import { revalidatePath } from "next/cache";
 
 async function validUser(id: number) {
   const authResult = await requireAuth();
-  if (authResult.error) {
+  if (!authResult.user) {
     return { error: authResult.error };
   }
 
   try {
     const authorization = await prisma.authorization.findFirst({
       where: { id, isDeleted: false },
-      select: { userId: true, authorizationStatus: true },
+      select: {
+        userId: true,
+        authorizationStatus: true,
+        createdAt: true,
+      },
     });
 
     if (!authorization) {
@@ -28,24 +34,51 @@ async function validUser(id: number) {
 }
 
 // Função para registrar a devolução de uma autorização, atualizando seu status e data de retorno
-export async function setReturn(id: number) {
+export async function setReturn(id: number, returnDate: string) {
   // Verificar se o usuário é válido e tem permissão para registrar a devolução
   const validation = await validUser(id);
-  if (validation?.error) {
-    return { error: validation.error }; // Retorna o erro se a validação falhar
+  if (validation.error || !validation.authorization) {
+    return { error: validation.error ?? "Autorização não encontrada." };
   }
 
-  if (validation.authorization?.authorizationStatus !== "APPROVED") {
+  if (validation.authorization.authorizationStatus !== "APPROVED") {
     return { error: "Apenas autorizações aprovadas podem ser devolvidas." };
   }
 
+  const parsedDate = returnAuthorizationSchema.safeParse({ returnDate });
+  if (!parsedDate.success) {
+    return {
+      error:
+        parsedDate.error.issues[0]?.message ??
+        "Informe uma data de devolução válida.",
+    };
+  }
+
+  const normalizedReturnDate = parsedDate.data.returnDate;
+  const todayDate = formatDateInputValue();
+  const createdDate = formatDateInputValue(validation.authorization.createdAt);
+
+  if (normalizedReturnDate > todayDate) {
+    return {
+      error: "A data da devolução não pode ser posterior à data atual.",
+    };
+  }
+
+  if (normalizedReturnDate < createdDate) {
+    return {
+      error: "A data da devolução não pode ser anterior à data da solicitação.",
+    };
+  }
+
   try {
-    // Regista a devolução atualizando o status e a data de retorno
+    const returnedAt = parseAppDateToUTC(normalizedReturnDate);
+
+    // Registra a devolução atualizando o status e a data de retorno (em UTC)
     await prisma.authorization.update({
       where: { id },
       data: {
         authorizationStatus: "RETURNED",
-        returnedAt: new Date(),
+        returnedAt,
       },
     });
 
@@ -53,8 +86,8 @@ export async function setReturn(id: number) {
     revalidatePath("/dashboard/authorizations");
     return { success: true };
   } catch (error) {
-    console.error("Erro ao registar devolução:", error);
-    return { error: "Falha ao registar a devolução no sistema." };
+    console.error("Erro ao registrar devolução:", error);
+    return { error: "Falha ao registrar a devolução no sistema." };
   }
 }
 

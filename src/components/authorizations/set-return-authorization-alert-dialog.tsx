@@ -1,19 +1,153 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogMedia,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Undo2Icon } from "lucide-react";
+"use client";
+
 import { useTransition } from "react";
-import { AuthorizationWithRelations } from "@/types";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Undo2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { setReturn } from "@/actions/set-authorization-status";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { formatDateInputValue } from "@/lib/date";
+import {
+  returnAuthorizationSchema,
+  type ReturnAuthorizationFormValues,
+} from "@/lib/schemas";
+import { AuthorizationWithRelations } from "@/types";
+
+function ReturnAuthorizationDialogBody({
+  authorization,
+  onClose,
+}: {
+  authorization: AuthorizationWithRelations;
+  onClose: () => void;
+}) {
+  const [isReturning, startReturnTransition] = useTransition();
+
+  const todayDate = formatDateInputValue();
+  const createdDate = formatDateInputValue(authorization.createdAt);
+  const effectiveMinDate = createdDate <= todayDate ? createdDate : todayDate;
+
+  const form = useForm<ReturnAuthorizationFormValues>({
+    resolver: zodResolver(returnAuthorizationSchema),
+    defaultValues: {
+      returnDate: todayDate,
+    },
+  });
+
+  const onSubmit = (values: ReturnAuthorizationFormValues) => {
+    if (values.returnDate > todayDate) {
+      form.setError("returnDate", {
+        message: "A data da devolução não pode ser posterior à data atual.",
+      });
+      return;
+    }
+
+    if (values.returnDate < effectiveMinDate) {
+      form.setError("returnDate", {
+        message:
+          "A data da devolução não pode ser anterior à data da solicitação.",
+      });
+      return;
+    }
+
+    startReturnTransition(async () => {
+      const result = await setReturn(authorization.id, values.returnDate);
+
+      if (result.error) {
+        toast.error("Erro", { description: result.error });
+        return;
+      }
+
+      toast.success("Devolvido", {
+        description: "A devolução foi registrada com sucesso.",
+      });
+      onClose();
+    });
+  };
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2">
+          <Undo2Icon className="h-5 w-5 text-muted-foreground" />
+          Registrar devolução
+        </DialogTitle>
+        <DialogDescription>
+          Informe a data em que o patrimônio retornou à origem.
+        </DialogDescription>
+      </DialogHeader>
+
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          className="space-y-4"
+        >
+          <FormField
+            control={form.control}
+            name="returnDate"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Data da devolução</FormLabel>
+                <FormControl>
+                  <Input
+                    type="date"
+                    min={effectiveMinDate}
+                    max={todayDate}
+                    disabled={isReturning}
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Preenchida por padrão com a data de hoje. Altere caso o bem
+                  tenha sido devolvido em um dia anterior.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              className="cursor-pointer"
+              disabled={isReturning}
+              onClick={onClose}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              className="cursor-pointer"
+              disabled={isReturning}
+            >
+              {isReturning ? "Registrando..." : "Confirmar devolução"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </Form>
+    </>
+  );
+}
 
 export function SetReturnAuthorizationAlertDialog({
   authorization,
@@ -24,45 +158,14 @@ export function SetReturnAuthorizationAlertDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [isReturning, startReturnTransition] = useTransition();
-
-  const handleReturn = () => {
-    startReturnTransition(async () => {
-      const result = await setReturn(authorization.id);
-      if (result.error) toast.error("Erro", { description: result.error });
-      else
-        toast.success("Devolvido", {
-          description: "A devolução foi registada com sucesso.",
-        });
-    });
-  };
-
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogMedia>
-            <Undo2Icon />
-          </AlertDialogMedia>
-          <AlertDialogTitle>Registrar devolução?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Essa ação marcará a autorização como devolvida!
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel className="cursor-pointer" variant="outline">
-            Cancelar
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={handleReturn}
-            disabled={isReturning}
-            className="cursor-pointer"
-            variant="default"
-          >
-            Confirmar
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <ReturnAuthorizationDialogBody
+          authorization={authorization}
+          onClose={() => onOpenChange(false)}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }

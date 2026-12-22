@@ -75,3 +75,33 @@ export const updateUserSchema = createUserSchema.extend({
 });
 
 export type UpdateUserFormValues = z.infer<typeof updateUserSchema>;
+
+const DATE_INPUT_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidCalendarDate(value: string): boolean {
+  if (!DATE_INPUT_REGEX.test(value)) {
+    return false;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() + 1 === month &&
+    date.getUTCDate() === day
+  );
+}
+
+// Validação do formulário de registro de devolução
+export const returnAuthorizationSchema = z.object({
+  returnDate: z
+    .string()
+    .trim()
+    .min(1, "A data da devolução é obrigatória")
+    .refine(isValidCalendarDate, "Informe uma data de devolução válida"),
+});
+
+export type ReturnAuthorizationFormValues = z.infer<
+  typeof returnAuthorizationSchema
+>;

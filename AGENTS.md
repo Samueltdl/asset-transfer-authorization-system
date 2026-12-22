@@ -61,7 +61,7 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
 4. **Status de Autorização (`AuthorizationStatus`):** `PENDING` (padrão), `APPROVED`, `REJECTED` e `RETURNED`.
    - Ao acionar a impressão de uma autorização `PENDING`, o status deve ser atualizado para `APPROVED` (`setApproved`) antes de abrir `/print-authorization/[id]`.
    - Autorizações `REJECTED` não podem ser aprovadas nem impressas.
-   - O registro de devolução (`RETURNED`) só se aplica a autorizações `APPROVED` e deve preencher `returnedAt: new Date()`.
+   - O registro de devolução (`RETURNED`) só se aplica a autorizações `APPROVED` e deve gravar `returnedAt` em UTC a partir da data selecionada pelo usuário (`parseAppDateToUTC`, com padrão na data atual em `"America/Sao_Paulo"`), bloqueando datas anteriores à solicitação (`createdAt`) ou posteriores à data atual.
    - Editar uma autorização existente reseta seu status para `PENDING` e substitui seus itens (`AuthorizationItem`).
 
 ---
@@ -91,7 +91,7 @@ Alias de importação configurado em `tsconfig.json`: `@/*` aponta para `./src/*
     metadata: { totalCount, totalPages, currentPage, limit }
   }
   ```
-- **Datas e Fuso Horário (`UTC` no Back-end, `-3 GMT` na UI):** O banco, o Prisma e todas as Server Actions armazenam e retornam instâncias `Date` nativas em **UTC** (nunca pré-formatar datas como strings nas Server Actions). Toda formatação visual deve ocorrer na camada de UI usando os helpers de `src/lib/date.ts` (`formatTableDateTime`, `formatFullDateTime`, `formatReceiptDateTime` em `"America/Sao_Paulo"`), e filtros de calendário local para queries no Prisma devem calcular o instante em UTC (ex: `getStartOfCurrentMonthUTC`).
+- **Datas e Fuso Horário (`UTC` no Back-end, `-3 GMT` na UI):** O banco, o Prisma e todas as Server Actions armazenam e retornam instâncias `Date` nativas em **UTC** (nunca pré-formatar datas como strings nas Server Actions). Toda formatação visual deve ocorrer na camada de UI usando os helpers de `src/lib/date.ts` (`formatTableDateTime`, `formatFullDateTime`, `formatFullDate`, `formatReceiptDateTime` em `"America/Sao_Paulo"`), entradas de data civil usam `formatDateInputValue` / `parseAppDateToUTC`, e filtros de calendário local para queries no Prisma devem calcular o instante em UTC (ex: `getStartOfCurrentMonthUTC`).
 
 ### Server Actions, Formulários, Zod v4 e shadcn/ui
 

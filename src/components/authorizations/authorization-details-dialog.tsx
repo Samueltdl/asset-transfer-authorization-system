@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { formatFullDateTime } from "@/lib/date";
+import { formatFullDate, formatFullDateTime } from "@/lib/date";
 import { AuthorizationWithRelations } from "@/types";
 
 export function AuthorizationDetailsDialog({
@@ -99,7 +99,7 @@ export function AuthorizationDetailsDialog({
                 <p className="text-muted-foreground font-medium">
                   Data da Devolução
                 </p>
-                <p>{formatFullDateTime(authorization.returnedAt)}</p>
+                <p>{formatFullDate(authorization.returnedAt)}</p>
               </div>
             )}
             <div className="col-span-2">
